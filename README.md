@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/icon.svg" width="88" alt="A shield protecting a relief parcel">
+
 # AEGIS ReliefMatch
 
 **Turns free-text donation offers into a clear plan:<br>what's needed, what's over-pledged, and where to send it instead.**
@@ -10,7 +12,7 @@
 ![LLM](https://img.shields.io/badge/LLM-Qwen_via_OpenRouter-8B5CF6)
 ![Render](https://img.shields.io/badge/Hosted_on-Render-000000?logo=render&logoColor=white)
 
-[**Live demo**](https://nimbus-aegis.onrender.com/) · [**What it does**](#what-it-does) · [**How it works**](#how-it-works) · [**Quick start**](#quick-start) · [**API**](#api-and-mcp-tools)
+[**Live demo**](https://nimbus-aegis.onrender.com/) · [**What it does**](#what-it-does) · [**How it works**](#how-it-works) · [**The logic**](#the-logic) · [**Quick start**](#quick-start) · [**API**](#api-and-mcp-tools)
 
 <a href="https://nimbus-aegis.onrender.com/"><img src="docs/screenshots/console.jpg" width="820" alt="The triage console: a table of item gaps, and a warning that notebooks for Riverside are over-pledged by 50"></a>
 
@@ -52,6 +54,42 @@ flowchart LR
 - **It keeps working without AI.** With no API key, or if a call fails, simple text rules take over.
 - **One set of rules.** The web console and the MCP tools share the same logic, so they agree.
 
+## The logic
+
+**Reading an offer.** The LLM may only return item names and whole numbers. The reply is checked, and names are tidied so
+that "Hygiene Kits" and "hygiene kit" count as the same item. If anything goes wrong, a text pattern finds quantities such as
+"200 notebooks" for the five standard items.
+
+**Finding the gap.** For each item, across every community:
+
+```text
+gap = need − pledged − in stock     (never below 0)
+```
+
+**Spotting a clash.** A clash is when one community is promised more of an item than it needs. Over by more than 30 is
+**high** severity; anything less is **medium**.
+
+**Suggesting a fix.** It takes the largest pledge causing the clash and the community with the most unmet need for that item.
+It moves only as much as is spare, available and useful.
+
+**Moving a pledge.** A full move changes the destination. A partial move splits the pledge in two, so nothing is lost or
+counted twice.
+
+*In the sample data, Riverside needs 400 notebooks but is promised 450. AEGIS suggests moving 50 to Hillcrest, which needs
+150 and has none pledged.*
+
+## Why these tools
+
+| Technology | What it does here | Why it fits |
+|---|---|---|
+| **Python** | All the logic | Readable rules, and good support for both web APIs and AI |
+| **FastAPI** | The web API | Checks incoming data and writes its own API docs at `/docs` |
+| **Qwen via OpenRouter** | Reads donors' messages | People write offers in endless ways that fixed patterns would miss |
+| **FastMCP** | Shares the tools with AI assistants | Turns existing Python functions into MCP tools |
+| **JSON file** | Stores the data | Easy to read and reset, which suits a prototype |
+| **Plain HTML and JavaScript** | The console | One page with no build step |
+| **Render** | Hosting | Runs a Python web service straight from the repo |
+
 ## Quick start
 
 ```bash
@@ -84,15 +122,16 @@ Open http://localhost:8000. To use the LLM, set these before you start it:
 MCP_TRANSPORT=streamable-http MCP_PORT=8001 ./.venv/bin/python server.py     # MCP over HTTP
 ```
 
-## Explore the code
+## What each file does
 
-| File | What's there |
+| File | What it does |
 |---|---|
-| [`core.py`](core.py) | Gaps, clashes and reallocations |
-| [`app.py`](app.py) | The API, LLM extraction and reply drafts |
-| [`server.py`](server.py) | The MCP server |
-| [`static/index.html`](static/index.html) | The web console |
+| [`core.py`](core.py) | The rules: tidying names, gaps, clashes, suggestions and moving pledges. Uses no AI. |
+| [`app.py`](app.py) | The API: calls the LLM, falls back to text rules, drafts the reply and serves the console |
+| [`server.py`](server.py) | Offers the same functions as MCP tools |
+| [`index.html`](static/index.html) | The web console |
 | [`state.json`](state.json) | Sample stock, needs and pledges |
+| [`requirements.txt`](requirements.txt) | Python packages |
 
 **Good to know:** this is a prototype with sample data. Reallocating rewrites `state.json`, so run
 `git checkout state.json` to reset it.

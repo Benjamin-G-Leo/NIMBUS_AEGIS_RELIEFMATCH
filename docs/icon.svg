@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Shield protecting a relief parcel">
+  <rect width="64" height="64" rx="16" fill="#0F2747"/>
+  <path d="M32 8l20 7v16c0 12.500-8.500 20.500-20 25-11.500-4.500-20-12.500-20-25V15z" fill="#4F8DFD"/>
+  <path d="M21 26l11-5 11 5v14l-11 5-11-5z" fill="#fff"/><path d="M21 26l11 5 11-5M32 31v14" fill="none" stroke="#0F2747" stroke-width="2.400" stroke-linejoin="round"/><path d="M26.500 23.500l11 5v5" fill="none" stroke="#FBBF24" stroke-width="3"/>
+</svg>
