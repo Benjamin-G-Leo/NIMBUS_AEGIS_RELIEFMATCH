@@ -139,3 +139,8 @@ MCP_TRANSPORT=streamable-http MCP_PORT=8001 ./.venv/bin/python server.py     # M
 ## Team
 
 A team project. See the [contributors](https://github.com/Benjamin-G-Leo/NIMBUS_AEGIS_RELIEFMATCH/graphs/contributors).
+
+## License
+
+**All rights reserved by the team.** You're welcome to read the code, but you may not copy, reuse, modify or deploy it without
+written permission from every member. See [LICENSE](LICENSE).
